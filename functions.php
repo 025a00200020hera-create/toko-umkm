@@ -19,6 +19,7 @@ function statusStok(int $stok): string
     };
 }
 
+
 // 3. Menentukan kelas CSS berdasarkan status stok
 function kelasBadge(string $status): string
 {
