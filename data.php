@@ -49,11 +49,18 @@ $daftarProduk = [
         "harga" => 30000,
         "stok" => 12
     ],
+    [  
+    "kode" => "P07",
+    "nama" => "Gantungan Kunci Batik",
+    "kategori" => "Kerajinan",
+    "harga" => 12000,
+    "stok" => 15
+    ],
     [
     "kode" => "P07",
     "nama" => "Gantungan Kunci Batik",
     "kategori" => "Kerajinan",
     "harga" => 12000,
     "stok" => 15
-],
+    ],
 ];
