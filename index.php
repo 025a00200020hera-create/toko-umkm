@@ -117,7 +117,7 @@ $nilaiStok = hitungNilaiStok($daftarProduk);
                 <?php endif; ?>
                 
                 <p class="stok">
-                    <h2><?= e($produk["nama"]) ?></h2>
+                    Jumlah stok <?= e($produk["nama"]) ?>
                 </p>
 
             </article>
