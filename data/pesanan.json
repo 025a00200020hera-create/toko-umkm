@@ -1,0 +1,43 @@
+[
+    {
+        "kode": "PSN-0001",
+        "waktu": "2026-11-15 17:13",
+        "nama": "Hera Larissa",
+        "whatsapp": "081234567890",
+        "produk": "Keripik Tempe Original",
+        "harga": 15000,
+        "jumlah": 2,
+        "total": 30000,
+        "catatan": "pesanan"
+    },
+    {
+        "kode": "PSN-0002",
+        "waktu": "2026-11-15 17:53:55",
+        "nama": "Hera Larissa",
+        "whatsapp": "081234567890",
+        "produk": "Keripik Tempe Original",
+        "jumlah": 2,
+        "total": 30000,
+        "catatan": "Pesanan untuk pengujian PRG"
+    },
+    {
+        "kode": "PSN-0003",
+        "waktu": "2026-11-15 19:22:56",
+        "nama": "hera",
+        "whatsapp": "081234567890",
+        "produk": "Keripik Tempe Original",
+        "jumlah": 1,
+        "total": 15000,
+        "catatan": "percobaan"
+    },
+    {
+        "kode": "PSN-0004",
+        "waktu": "2026-11-30 05:21:52",
+        "nama": "Hera",
+        "whatsapp": "081234567890",
+        "produk": "Keripik Tempe Original",
+        "jumlah": 2,
+        "total": 30000,
+        "catatan": "Pesanan untuk pengujian HO-6"
+    }
+]

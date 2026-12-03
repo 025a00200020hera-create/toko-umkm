@@ -1,105 +1,156 @@
 <?php
 declare(strict_types=1);
 
-// ---------- 1. LOGIKA (di atas, sebelum HTML) ----------
-
-// Memanggil file data dan fungsi
 require __DIR__ . "/data.php";
+require __DIR__ . "/koneksi.php";
 require __DIR__ . "/functions.php";
 
-// Daftar kategori yang tersedia
-$daftarKategori = ["Semua", "Makanan", "Minuman", "Fashion", "Kerajinan"];
+// 1. Menangkap parameter dari URL
+$kataKunci = trim((string) filter_input(INPUT_GET, "q"));
+$kategoriDipilih = (string) filter_input(INPUT_GET, "kategori");
+$urut = (string) filter_input(INPUT_GET, "urut");
 
-// Mengambil kategori dari URL
-$kategoriDipilih = $_GET["kategori"] ?? "Semua";
+// 2. Mengambil daftar kategori beserta jumlah produknya
+$dataJumlahKategori = ambilJumlahProdukKategori($pdo);
 
-// Memeriksa apakah kategori termasuk daftar yang diizinkan
+$daftarKategori = ["Semua"];
+
+foreach ($dataJumlahKategori as $item) {
+    $daftarKategori[] = $item["nama"];
+}
+
+// Memeriksa kategori yang dipilih
 if (!in_array($kategoriDipilih, $daftarKategori, true)) {
     $kategoriDipilih = "Semua";
 }
 
-// Memfilter produk berdasarkan kategori
-$produkTampil = filterKategori($daftarProduk, $kategoriDipilih);
+// 3. Memeriksa pilihan pengurutan
+$daftarPilihanUrut = ["termurah", "termahal", "nama"];
 
-// Menghitung jumlah produk yang stoknya habis
-$jumlahHabis = count(
-    array_filter(
-        $daftarProduk,
-        fn(array $p): bool => $p["stok"] === 0
-    )
+if (!in_array($urut, $daftarPilihanUrut, true)) {
+    $urut = "termurah";
+}
+
+// 4. Mengambil produk berdasarkan pencarian, kategori, dan urutan
+$produkTampil = ambilProduk(
+    $pdo,
+    $kataKunci,
+    $kategoriDipilih,
+    $urut
 );
-
-// Menghitung nilai seluruh stok produk
-$nilaiStok = hitungNilaiStok($daftarProduk);
-
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Katalog <?= e($namaToko) ?></title>
-
+    <title>Katalog · <?= e($namaToko) ?></title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <!-- Bagian kepala website -->
-    <header class="kepala">
+<header class="kepala">
+    <h1><?= e($namaToko) ?></h1>
 
-        <h1><?= e($namaToko) ?></h1>
+    <nav class="menu">
+        <a href="index.php" class="aktif">Katalog</a>
+        <a href="pesan.php">Pesan</a>
+        <a href="daftar-pesanan.php">Daftar Pesanan</a>
+        <a href="ringkasan.php">Ringkasan</a>
+    </nav>
+</header>
 
-        <p>
-            <?= count($daftarProduk) ?> produk ·
-            <?= $jumlahHabis ?> habis ·
-            Nilai stok <?= formatRupiah($nilaiStok) ?>
-        </p>
+<main class="wadah">
 
-        <!-- Tombol filter kategori -->
-        <nav class="filter">
+    <!-- Form pencarian, filter kategori, dan pengurutan -->
+    <form action="index.php" method="get" class="cari">
 
-            <?php foreach ($daftarKategori as $kategori): ?>
+        <input
+            type="search"
+            name="q"
+            placeholder="Cari produk..."
+            value="<?= e($kataKunci) ?>"
+        >
 
-                <a
-                    href="?kategori=<?= urlencode($kategori) ?>"
-                    class="<?= $kategori === $kategoriDipilih ? 'aktif' : '' ?>"
+        <select name="kategori">
+            <option value="Semua"
+                <?= $kategoriDipilih === "Semua" ? "selected" : "" ?>>
+                Semua
+            </option>
+
+            <?php foreach ($dataJumlahKategori as $item): ?>
+                <option
+                    value="<?= e($item["nama"]) ?>"
+                    <?= $kategoriDipilih === $item["nama"] ? "selected" : "" ?>
                 >
-                    <?= e($kategori) ?>
-                </a>
-
+                    <?= e($item["nama"]) ?> (<?= $item["jumlah"] ?>)
+                </option>
             <?php endforeach; ?>
+        </select>
 
-        </nav>
+        <select name="urut">
+            <option value="termurah"
+                <?= $urut === "termurah" ? "selected" : "" ?>>
+                Harga Termurah
+            </option>
 
-    </header>
+            <option value="termahal"
+                <?= $urut === "termahal" ? "selected" : "" ?>>
+                Harga Termahal
+            </option>
 
-    <!-- Bagian utama katalog -->
-    <main class="grid">
+            <option value="nama"
+                <?= $urut === "nama" ? "selected" : "" ?>>
+                Nama Produk
+            </option>
+        </select>
+
+        <button type="submit">Terapkan</button>
+
+    </form>
+
+    <!-- Jumlah produk ditemukan -->
+    <p class="info">
+        <?= count($produkTampil) ?> produk ditemukan.
+    </p>
+
+    <!-- Daftar produk -->
+    <section class="grid">
 
         <?php if (count($produkTampil) === 0): ?>
-
-            <p class="kosong">
-                Belum ada produk di kategori ini.
-            </p>
-
+            <p class="kosong">Produk tidak ditemukan.</p>
         <?php endif; ?>
 
-        <!-- Menampilkan kartu produk secara berulang -->
         <?php foreach ($produkTampil as $produk): ?>
 
-            <?php $status = statusStok($produk["stok"]); ?>
+            <?php
+            // Menentukan status berdasarkan jumlah stok
+            $stok = (int) $produk["stok"];
+
+            if ($stok <= 0) {
+                $status = "Habis";
+                $kelasStatus = "habis";
+            } elseif ($stok <= 10) {
+                $status = "Menipis";
+                $kelasStatus = "menipis";
+            } else {
+                $status = "Tersedia";
+                $kelasStatus = "tersedia";
+            }
+            ?>
 
             <article class="kartu">
 
-                <span class="<?= kelasBadge($status) ?>">
-                    <?= $status ?>
-                </span>
+                <div class="badge <?= $kelasStatus ?>">
+                    <?= e($status) ?>
+                </div>
 
-                <h2><?= $produk["nama"] ?></h2>
+                <h2>
+                    <a href="produk.php?kode=<?= urlencode($produk["kode"]) ?>">
+                        <?= e($produk["nama"]) ?>
+                    </a>
+                </h2>
 
                 <p class="kategori">
                     <?= e($produk["kategori"]) ?> ·
@@ -110,30 +161,28 @@ $nilaiStok = hitungNilaiStok($daftarProduk);
                     <?= formatRupiah($produk["harga"]) ?>
                 </p>
 
-                <?php $promo = labelPromo($produk["harga"]); ?>
-
-                <?php if ($promo !== ""): ?>
-                    <p class="promo"><?= e($promo) ?></p>
+                <?php if ($stok > 0): ?>
+                    <a
+                        class="tombol"
+                        href="pesan.php?produk=<?= urlencode($produk["kode"]) ?>"
+                    >
+                        Pesan
+                    </a>
                 <?php endif; ?>
-                
-                <p class="stok">
-                    Jumlah stok <?= e($produk["nama"]) ?>
-                </p>
 
             </article>
 
         <?php endforeach; ?>
 
-    </main>
+    </section>
 
-    <!-- Bagian bawah website -->
-    <footer class="kaki">
+</main>
 
-        <p>
-            &copy; <?= date("Y") ?> Pemrograman Web · Informatika TSU
-        </p>
-
-    </footer>
+<footer class="kaki">
+    <p>
+        &copy; <?= date("Y") ?> Pemrograman Web · Informatika TSU
+    </p>
+</footer>
 
 </body>
 </html>
