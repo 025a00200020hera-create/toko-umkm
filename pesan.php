@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . "/data.php";
-require __DIR__ . "/koneksi.php";
-require __DIR__ . "/functions.php";
+require __DIR__ . "/includes/init.php";
 
 // Mengambil daftar produk dari database
 $daftarProduk = ambilProduk($pdo);
@@ -31,43 +29,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         "catatan"     => trim((string) filter_input(INPUT_POST, "catatan")),
     ];
 
-    // 2b. Mencari produk berdasarkan kode dari database
+    // 2b. Mencari produk berdasarkan kode
     $produk = ambilProdukByKode($pdo, $input["kode_produk"]);
 
     // Validasi data pesanan
     $kesalahan = validasiPesanan($input, $produk);
 
-    // 2c. Jika tidak ada kesalahan, simpan pesanan
+    // 2c. Jika tidak ada kesalahan, simpan pesanan dan kurangi stok
     if (count($kesalahan) === 0) {
+        try {
+            $kode = simpanPesanan($pdo, $produk, $input);
 
-        $jumlah = (int) $input["jumlah"];
-        $total = $produk["harga"] * $jumlah;
+            // Redirect POST ke GET (PRG)
+            header(
+                "Location: pesan.php?status=berhasil&kode=" . urlencode($kode),
+                true,
+                303
+            );
+            exit;
 
-        // Baca pesanan yang sudah tersimpan
-        $semuaPesanan = bacaPesanan(FILE_PESANAN);
-
-        // Buat kode pesanan baru
-        $kode = buatKodePesanan(count($semuaPesanan) + 1);
-
-        // Simpan pesanan ke file JSON
-        simpanPesanan(FILE_PESANAN, [
-            "kode"     => $kode,
-            "waktu"    => date("Y-m-d H:i:s"),
-            "nama"     => $input["nama"],
-            "whatsapp" => $input["whatsapp"],
-            "produk"   => $produk["nama"],
-            "jumlah"   => $jumlah,
-            "total"    => $total,
-            "catatan"  => $input["catatan"],
-        ]);
-
-        // 2d. Redirect POST ke GET (PRG)
-        header(
-            "Location: pesan.php?status=berhasil&kode=" . urlencode($kode),
-            true,
-            303
-        );
-        exit;
+        } catch (RuntimeException $e) {
+            // Stok mungkin berubah karena pesanan pembeli lain
+            $kesalahan["jumlah"] = "Maaf, stok baru saja berubah. Silakan periksa lagi.";
+        }
     }
 }
 
@@ -80,33 +64,19 @@ $kodeBaru = filter_input(
     FILTER_VALIDATE_REGEXP,
     [
         "options" => [
-            "regexp" => "/^PSN-[0-9]{4}$/"
+            "regexp" => "/^PSN-[0-9A-F]{4,6}$/"
         ]
     ]
 );
 
 $berhasil = ($status === "berhasil" && is_string($kodeBaru));
 
+// 4. Pengaturan tampilan halaman
+$judulHalaman = "Pesan";
+$menuAktif = "pesan";
+
+require __DIR__ . "/includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pesan · <?= e($namaToko) ?></title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<header class="kepala">
-    <h1><?= e($namaToko) ?></h1>
-    <nav class="menu">
-        <a href="index.php">Katalog</a>
-        <a href="pesan.php" class="aktif">Pesan</a>
-        <a href="daftar-pesanan.php">Daftar Pesanan</a>
-    </nav>
-</header>
 
 <main class="wadah sempit">
     <h2>Form Pemesanan</h2>
@@ -157,7 +127,7 @@ $berhasil = ($status === "berhasil" && is_string($kodeBaru));
                         <?= $item["kode"] === $input["kode_produk"] ? "selected" : "" ?>
                         <?= (int) $item["stok"] === 0 ? "disabled" : "" ?>>
                         <?= e($item["nama"]) ?> ·
-                        <?= formatRupiah($item["harga"]) ?>
+                        <?= formatRupiah((int) $item["harga"]) ?>
                         <?= (int) $item["stok"] === 0 ? "(habis)" : "" ?>
                     </option>
                 <?php endforeach; ?>
@@ -190,9 +160,4 @@ $berhasil = ($status === "berhasil" && is_string($kodeBaru));
     </form>
 </main>
 
-<footer class="kaki">
-    <p>&copy; <?= date("Y") ?> Pemrograman Web · Informatika TSU</p>
-</footer>
-
-</body>
-</html>
+<?php require __DIR__ . "/includes/footer.php"; ?>

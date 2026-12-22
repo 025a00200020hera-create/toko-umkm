@@ -345,3 +345,57 @@ margin-right: 12px;
     background-color: #f8d7da;
     color: #721c24;
 }
+
+/* P11: Tampilan halaman manajemen kategori */
+
+.wadah {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.wadah > h2 {
+    color: #26265a;
+    margin-bottom: 6px;
+}
+
+.wadah .form {
+    margin-top: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(38, 38, 90, 0.06);
+}
+
+.wadah .form h3 {
+    margin-bottom: 16px;
+    color: #26265a;
+}
+
+.wadah .isian input {
+    width: 100%;
+    margin-top: 5px;
+}
+
+.wadah .tabel {
+    margin-top: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.wadah .tabel th {
+    padding: 12px;
+}
+
+.wadah .tabel td {
+    padding: 12px;
+}
+
+.wadah .tabel tbody tr:nth-child(even) {
+    background-color: #f4f4f9;
+}
+
+.wadah .tabel tbody tr:hover {
+    background-color: #eeeeF7;
+}
+
+.wadah .alert {
+    margin-top: 16px;
+}

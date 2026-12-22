@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 require __DIR__ . "/data.php";
-require __DIR__ . "/koneksi.php";
-require __DIR__ . "/functions.php";
+require __DIR__ . "/includes/koneksi.php";
+require __DIR__ . "/includes/functions.php";
 
 // Mengambil ringkasan produk berdasarkan kategori
 $sql = "SELECT

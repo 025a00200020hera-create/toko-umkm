@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . "/data.php";
-require __DIR__ . "/koneksi.php";
-require __DIR__ . "/functions.php";
+require __DIR__ . "/includes/init.php";
 
 // 1. Mengambil kode dari URL
 $kode = (string) filter_input(INPUT_GET, "kode");
@@ -26,27 +24,16 @@ if ($produk !== null) {
         $produk["kode"]
     );
 }
+
+// Pengaturan halaman
+$judulHalaman = $produk !== null
+    ? $produk["nama"]
+    : "Produk tidak ditemukan";
+
+$menuAktif = "";
 ?>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $produk ? e($produk["nama"]) : "Produk tidak ditemukan" ?> · <?= e($namaToko) ?></title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<header class="kepala">
-    <h1><?= e($namaToko) ?></h1>
-
-    <nav class="menu">
-        <a href="index.php">Katalog</a>
-        <a href="pesan.php">Pesan</a>
-        <a href="daftar-pesanan.php">Daftar Pesanan</a>
-    </nav>
-</header>
+<?php require __DIR__ . "/includes/header.php"; ?>
 
 <main class="wadah sempit">
 
@@ -166,11 +153,4 @@ if ($produk !== null) {
 
 </main>
 
-<footer class="kaki">
-    <p>
-        &copy; <?= date("Y") ?> Pemrograman Web · Informatika TSU
-    </p>
-</footer>
-
-</body>
-</html>
+<?php require __DIR__ . "/includes/footer.php"; ?>

@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . "/data.php";
-require __DIR__ . "/koneksi.php";
-require __DIR__ . "/functions.php";
+// Memanggil pengaturan, koneksi database, dan fungsi aplikasi
+require __DIR__ . "/includes/init.php";
+/** @var PDO $pdo */
 
 // 1. Menangkap parameter dari URL
 $kataKunci = trim((string) filter_input(INPUT_GET, "q"));
@@ -31,39 +31,25 @@ if (!in_array($urut, $daftarPilihanUrut, true)) {
     $urut = "termurah";
 }
 
-// 4. Mengambil produk berdasarkan pencarian, kategori, dan urutan
+// 4. Mengambil data produk berdasarkan pencarian dan filter
 $produkTampil = ambilProduk(
     $pdo,
     $kataKunci,
     $kategoriDipilih,
     $urut
 );
+
+// 5. Menyiapkan informasi halaman
+$judulHalaman = "Katalog";
+$menuAktif = "katalog";
+
+// Memanggil bagian header
+require __DIR__ . "/includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Katalog · <?= e($namaToko) ?></title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<header class="kepala">
-    <h1><?= e($namaToko) ?></h1>
-
-    <nav class="menu">
-        <a href="index.php" class="aktif">Katalog</a>
-        <a href="pesan.php">Pesan</a>
-        <a href="daftar-pesanan.php">Daftar Pesanan</a>
-        <a href="ringkasan.php">Ringkasan</a>
-    </nav>
-</header>
 
 <main class="wadah">
 
-    <!-- Form pencarian, filter kategori, dan pengurutan -->
+    <!-- Form pencarian dan filter produk -->
     <form action="index.php" method="get" class="cari">
 
         <input
@@ -74,34 +60,26 @@ $produkTampil = ambilProduk(
         >
 
         <select name="kategori">
-            <option value="Semua"
-                <?= $kategoriDipilih === "Semua" ? "selected" : "" ?>>
-                Semua
-            </option>
-
-            <?php foreach ($dataJumlahKategori as $item): ?>
+            <?php foreach ($daftarKategori as $kategori): ?>
                 <option
-                    value="<?= e($item["nama"]) ?>"
-                    <?= $kategoriDipilih === $item["nama"] ? "selected" : "" ?>
+                    value="<?= e($kategori) ?>"
+                    <?= $kategori === $kategoriDipilih ? "selected" : "" ?>
                 >
-                    <?= e($item["nama"]) ?> (<?= $item["jumlah"] ?>)
+                    <?= e($kategori) ?>
                 </option>
             <?php endforeach; ?>
         </select>
 
         <select name="urut">
-            <option value="termurah"
-                <?= $urut === "termurah" ? "selected" : "" ?>>
+            <option value="termurah" <?= $urut === "termurah" ? "selected" : "" ?>>
                 Harga Termurah
             </option>
 
-            <option value="termahal"
-                <?= $urut === "termahal" ? "selected" : "" ?>>
+            <option value="termahal" <?= $urut === "termahal" ? "selected" : "" ?>>
                 Harga Termahal
             </option>
 
-            <option value="nama"
-                <?= $urut === "nama" ? "selected" : "" ?>>
+            <option value="nama" <?= $urut === "nama" ? "selected" : "" ?>>
                 Nama Produk
             </option>
         </select>
@@ -110,7 +88,7 @@ $produkTampil = ambilProduk(
 
     </form>
 
-    <!-- Jumlah produk ditemukan -->
+    <!-- Informasi jumlah produk -->
     <p class="info">
         <?= count($produkTampil) ?> produk ditemukan.
     </p>
@@ -124,27 +102,13 @@ $produkTampil = ambilProduk(
 
         <?php foreach ($produkTampil as $produk): ?>
 
-            <?php
-            // Menentukan status berdasarkan jumlah stok
-            $stok = (int) $produk["stok"];
-
-            if ($stok <= 0) {
-                $status = "Habis";
-                $kelasStatus = "habis";
-            } elseif ($stok <= 10) {
-                $status = "Menipis";
-                $kelasStatus = "menipis";
-            } else {
-                $status = "Tersedia";
-                $kelasStatus = "tersedia";
-            }
-            ?>
+            <?php $status = statusStok((int) $produk["stok"]); ?>
 
             <article class="kartu">
 
-                <div class="badge <?= $kelasStatus ?>">
+                <span class="<?= kelasBadge($status) ?>">
                     <?= e($status) ?>
-                </div>
+                </span>
 
                 <h2>
                     <a href="produk.php?kode=<?= urlencode($produk["kode"]) ?>">
@@ -158,10 +122,10 @@ $produkTampil = ambilProduk(
                 </p>
 
                 <p class="harga">
-                    <?= formatRupiah($produk["harga"]) ?>
+                    <?= formatRupiah((int) $produk["harga"]) ?>
                 </p>
 
-                <?php if ($stok > 0): ?>
+                <?php if ((int) $produk["stok"] > 0): ?>
                     <a
                         class="tombol"
                         href="pesan.php?produk=<?= urlencode($produk["kode"]) ?>"
@@ -178,11 +142,7 @@ $produkTampil = ambilProduk(
 
 </main>
 
-<footer class="kaki">
-    <p>
-        &copy; <?= date("Y") ?> Pemrograman Web · Informatika TSU
-    </p>
-</footer>
-
-</body>
-</html>
+<?php
+// Memanggil bagian footer
+require __DIR__ . "/includes/footer.php";
+?>

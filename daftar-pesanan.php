@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . "/data.php";
-require __DIR__ . "/functions.php";
+require __DIR__ . "/includes/functions.php";
 
 // Baca semua pesanan dari file JSON, tampilkan yang terbaru di atas
 $daftarPesanan = array_reverse(bacaPesanan(FILE_PESANAN));

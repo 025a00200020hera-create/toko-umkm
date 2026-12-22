@@ -2,7 +2,10 @@
 declare(strict_types=1);
 
 require __DIR__ . "/data.php";
-require __DIR__ . "/functions.php";
+require __DIR__ . "/includes/koneksi.php";
+require __DIR__ . "/includes/functions.php";
+
+$daftarProduk = ambilProduk($pdo);
 
 // 1. Nilai awal form
 $input = [
@@ -31,13 +34,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         "catatan"     => trim((string) filter_input(INPUT_POST, "catatan")),
     ];
 
-    // 2b. Validasi data
-    $kesalahan = validasiPesanan($input, $daftarProduk);
+    // 2b. Ambil satu produk berdasarkan kode yang dipilih
+    $produk = ambilProdukByKode($pdo, $input["kode_produk"]);
+
+    // 2c. Validasi data berdasarkan produk yang dipilih
+    $kesalahan = validasiPesanan($input, $produk);
 
     // 2c. Lolos validasi: simpan tanpa redirect
     if (count($kesalahan) === 0) {
 
-        $produk = cariProdukByKode($daftarProduk, $input["kode_produk"]);
+        $produk = ambilProdukByKode($pdo, $input["kode_produk"]);
         $jumlah = (int) $input["jumlah"];
         $kode = buatKodePesanan(count(bacaPesanan(FILE_PESANAN)) + 1 );
 
