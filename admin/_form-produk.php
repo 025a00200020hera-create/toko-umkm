@@ -1,15 +1,17 @@
 <?php
-// =====================================================================
-// admin/_form-produk.php - potongan form yang dipakai BERSAMA oleh
-// produk-tambah.php dan produk-edit.php (nama diawali _ = bukan halaman)
-//
-// Variabel yang disiapkan halaman pemanggil:
-// $aksiForm      alamat tujuan form
-// $input         nilai isian (array string)
-// $kesalahan     pesan error per kolom
-// $daftarKategori isi dropdown kategori
-// $labelTombol   teks tombol simpan
-// =====================================================================
+// Mencegah peringatan variabel belum didefinisikan.
+// Nilai dari file pemanggil tetap digunakan jika sudah tersedia.
+$kesalahan = $kesalahan ?? [];
+$daftarKategori = $daftarKategori ?? [];
+
+$input = $input ?? [
+    "kode" => "",
+    "nama" => "",
+    "id_kategori" => "",
+    "harga" => "",
+    "stok" => "",
+    "deskripsi" => "",
+];
 ?>
 
 <?php if (count($kesalahan) > 0): ?>
@@ -58,7 +60,7 @@
 
             <?php foreach ($daftarKategori as $kategori): ?>
                 <option
-                    value="<?= $kategori["id"] ?>"
+                    value="<?= (int) $kategori["id"] ?>"
                     <?= (string) $kategori["id"] === $input["id_kategori"] ? "selected" : "" ?>
                 >
                     <?= e($kategori["nama"]) ?>

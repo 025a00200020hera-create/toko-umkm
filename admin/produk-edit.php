@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . "/../includes/init.php";
+wajibLogin();
 
 // 1. Tangkap ID dari URL
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT, [
@@ -58,17 +59,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $kesalahan["kode"] = "Kode {$input['kode']} sudah dipakai produk lain.";
     }
 
-    // Simpan perubahan jika tidak ada kesalahan
-    if (count($kesalahan) === 0) {
-        ubahProduk($pdo, $id, $input);
+    
+// Simpan perubahan jika tidak ada kesalahan
+if (count($kesalahan) === 0) {
+    ubahProduk($pdo, $id, $input);
 
-        header(
-            "Location: index.php?status=diubah&kode=" . urlencode($input["kode"]),
-            true,
-            303
-        );
-        exit;
-    }
+    // P12: Simpan pesan flash sebelum redirect
+    setFlash(
+        "sukses",
+        "Produk {$input['kode']} berhasil diperbarui."
+    );
+
+    header("Location: index.php", true, 303);
+    exit;
+}
+
 }
 
 // 6. Pengaturan form

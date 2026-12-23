@@ -399,3 +399,62 @@ margin-right: 12px;
 .wadah .alert {
     margin-top: 16px;
 }
+
+/* ---------- P12: login, logout, hapus ---------- */
+.wadah.sangat-sempit {
+    max-width: 400px;
+}
+
+.menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.form-keluar {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pengguna {
+    color: #6b6b8a;
+    font-size: 0.9rem;
+}
+
+.centang {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tombol--bahaya {
+    background-color: #c0392b;
+}
+
+.tombol--bahaya:hover {
+    background-color: #922b21;
+}
+
+.konfirmasi {
+    margin-bottom: 16px;
+}
+
+.aksi-hapus {
+    display: flex;
+    gap: 8px;
+}
+
+.aksi-hapus .tombol--sekunder {
+    margin-left: 0;
+}
+
+.form-keluar .tombol--sekunder {
+    margin-left: 0;
+}
+
+.tabel code {
+    word-break: break-all;
+}

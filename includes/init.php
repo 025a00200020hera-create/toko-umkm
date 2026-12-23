@@ -1,13 +1,15 @@
 <?php
 declare(strict_types=1);
 
-// Pengaturan umum aplikasi
-require_once __DIR__ . "/config.php";
+// Memanggil file konfigurasi dan fungsi
+require __DIR__ . "/config.php";
+require __DIR__ . "/koneksi.php";
+require __DIR__ . "/functions.php";
+require __DIR__ . "/auth.php";
 
-// Koneksi database
-require_once __DIR__ . "/koneksi.php";
-
-// Fungsi aplikasi
-require_once __DIR__ . "/functions.php";
-
-/** @var PDO $pdo */
+// Memulai session pada semua halaman
+session_start([
+    "cookie_httponly" => true,
+    "cookie_samesite" => "Lax",
+    "use_strict_mode" => true,
+]);

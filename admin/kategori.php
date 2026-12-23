@@ -1,6 +1,9 @@
 <?php
 require_once "../includes/init.php";
 
+// Memastikan admin sudah login
+wajibLogin();
+
 $judulHalaman = "Manajemen Kategori";
 $menuAktif = "kategori";
 $akar = "../";
@@ -45,6 +48,11 @@ require_once "../includes/header.php";
     <p class="info">
         Kelola daftar kategori produk UMKM Sekar Jagad Solo.
     </p>
+
+    <?php
+    // Menampilkan pesan flash setelah penghapusan kategori
+    require_once "../includes/flash.php";
+    ?>
 
     <?php if ($pesan !== ""): ?>
         <div class="alert alert--sukses">
@@ -92,6 +100,7 @@ require_once "../includes/header.php";
                     <tr>
                         <th>No.</th>
                         <th>Nama Kategori</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
 
@@ -99,7 +108,19 @@ require_once "../includes/header.php";
                     <?php foreach ($daftarKategori as $index => $kategori): ?>
                         <tr>
                             <td><?= $index + 1 ?></td>
-                            <td><?= e($kategori["nama"]) ?></td>
+
+                            <td>
+                                <?= e($kategori["nama"]) ?>
+                            </td>
+
+                            <td>
+                                <a
+                                    class="tombol tombol--kecil tombol--bahaya"
+                                    href="kategori-hapus.php?id=<?= (int) $kategori["id"] ?>"
+                                >
+                                    Hapus
+                                </a>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

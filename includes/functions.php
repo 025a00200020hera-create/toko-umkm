@@ -474,3 +474,74 @@ function pesanStatusProduk(string $status, string $kode): string
         default    => "",
     };
 }
+
+// ---------------------------------------------------------------------
+// DELETE PRODUK (P12 - HO-5)
+// ---------------------------------------------------------------------
+
+// Menghitung jumlah pesanan yang menggunakan produk tersebut.
+function hitungPesananProduk(PDO $pdo, int $idProduk): int
+{
+    $stmt = $pdo->prepare(
+        "SELECT COUNT(*) FROM pesanan WHERE id_produk = :id"
+    );
+
+    $stmt->execute(["id" => $idProduk]);
+
+    return (int) $stmt->fetchColumn();
+}
+
+// Menghapus satu produk berdasarkan ID.
+function hapusProduk(PDO $pdo, int $id): bool
+{
+    $stmt = $pdo->prepare(
+        "DELETE FROM produk WHERE id = :id"
+    );
+
+    $stmt->execute(["id" => $id]);
+
+    return $stmt->rowCount() === 1;
+}
+
+// ---------------------------------------------------------------------
+// DELETE KATEGORI (LATIHAN MANDIRI P12)
+// ---------------------------------------------------------------------
+
+// Menghitung jumlah produk dalam kategori.
+function hitungProdukKategori(PDO $pdo, int $idKategori): int
+{
+    $stmt = $pdo->prepare(
+        "SELECT COUNT(*) FROM produk WHERE id_kategori = :id"
+    );
+
+    $stmt->execute(["id" => $idKategori]);
+
+    return (int) $stmt->fetchColumn();
+}
+
+// Mengambil satu kategori berdasarkan ID.
+function ambilKategoriById(PDO $pdo, int $id): ?array
+{
+    $stmt = $pdo->prepare(
+        "SELECT id, nama FROM kategori WHERE id = :id"
+    );
+
+    $stmt->execute(["id" => $id]);
+
+    $kategori = $stmt->fetch();
+
+    return $kategori === false ? null : $kategori;
+}
+
+// Menghapus kategori berdasarkan ID.
+function hapusKategori(PDO $pdo, int $id): bool
+{
+    $stmt = $pdo->prepare(
+        "DELETE FROM kategori WHERE id = :id"
+    );
+
+    $stmt->execute(["id" => $id]);
+
+    return $stmt->rowCount() === 1;
+}
+

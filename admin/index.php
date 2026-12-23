@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . "/../includes/init.php";
+wajibLogin();
 
 // Proses tambah stok
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -13,27 +14,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         );
 
         $stmt->execute(["id" => $idProduk]);
+
+        setFlash(
+            "sukses",
+            "Stok produk berhasil ditambahkan 10."
+        );
+    } else {
+        setFlash(
+            "gagal",
+            "ID produk tidak valid."
+        );
     }
 
     // Redirect setelah proses POST (PRG)
-    header("Location: index.php?status=stok_ditambah", true, 303);
+    header("Location: index.php", true, 303);
     exit;
 }
 
 // Mengambil daftar produk
 $daftarProduk = ambilProduk($pdo);
-
-// Mengambil status dari URL
-$status = (string) filter_input(INPUT_GET, "status");
-
-$kodeProduk = filter_input(INPUT_GET, "kode", FILTER_VALIDATE_REGEXP, [
-    "options" => ["regexp" => "/^[A-Z][A-Z0-9]{1,9}$/"],
-]);
-
-// Menggunakan fungsi pesanStatusProduk()
-$pesanSukses = is_string($kodeProduk)
-    ? pesanStatusProduk($status, $kodeProduk)
-    : "";
 
 $judulHalaman = "Admin: Produk";
 $menuAktif = "produk";
@@ -49,21 +48,7 @@ require __DIR__ . "/../includes/header.php";
         <a class="tombol" href="produk-tambah.php">+ Tambah Produk</a>
     </div>
 
-    <?php if ($pesanSukses !== ""): ?>
-        <p class="alert alert--sukses">
-            <?= e($pesanSukses) ?>
-        </p>
-    <?php endif; ?>
-
-    <?php if ($status === "stok_ditambah"): ?>
-        <p class="alert alert--sukses">
-            Stok produk berhasil ditambahkan 10.
-        </p>
-    <?php endif; ?>
-
-    <p class="alert alert--peringatan">
-        Halaman admin belum dilindungi login. Login ditambahkan di Pertemuan 12.
-    </p>
+    <?php require __DIR__ . "/../includes/flash.php"; ?>
 
     <table class="tabel">
         <thead>
@@ -103,6 +88,11 @@ require __DIR__ . "/../includes/header.php";
                                 class="tombol tombol--kecil"
                             >+10 Stok</button>
                         </form>
+
+                        <a
+                            class="tombol tombol--kecil tombol--bahaya"
+                            href="produk-hapus.php?id=<?= (int) $produk["id"] ?>"
+                        >Hapus</a>
                     </td>
                 </tr>
             <?php endforeach; ?>

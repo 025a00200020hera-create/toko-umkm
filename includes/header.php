@@ -4,14 +4,27 @@
 $akar = $akar ?? "";
 $menuAktif = $menuAktif ?? "";
 
+// Memeriksa status login admin.
+$adminAktif = adminLogin();
+
+// Menu utama.
 $daftarMenu = [
     "katalog" => ["Katalog", "index.php"],
     "pesan" => ["Pesan", "pesan.php"],
-    "produk" => ["Admin: Produk", "admin/index.php"],
-    "pesanan" => ["Admin: Pesanan", "admin/pesanan.php"],
-    "kategori" => ["Admin: Kategori", "admin/kategori.php"],
-    "tentang" => ["Tentang", "tentang.php"],
 ];
+
+// Menu admin mengikuti status login.
+if ($adminAktif !== null) {
+    $daftarMenu["produk"] = ["Admin: Produk", "admin/index.php"];
+    $daftarMenu["pesanan"] = ["Admin: Pesanan", "admin/pesanan.php"];
+    $daftarMenu["kategori"] = ["Admin: Kategori", "admin/kategori.php"];
+    $daftarMenu["password"] = ["Ganti Password", "admin/ganti-password.php"];
+} else {
+    $daftarMenu["login"] = ["Login Admin", "admin/login.php"];
+}
+
+// Menu Tentang tetap dipertahankan.
+$daftarMenu["tentang"] = ["Tentang", "tentang.php"];
 ?>
 
 <!DOCTYPE html>
@@ -46,5 +59,24 @@ $daftarMenu = [
                 <?= e($label) ?>
             </a>
         <?php endforeach; ?>
+
+        <?php if ($adminAktif !== null): ?>
+            <!-- Logout melalui POST -->
+            <form
+                action="<?= e($akar) ?>admin/logout.php"
+                method="post"
+                class="form-keluar"
+            >
+                <span class="pengguna">
+                    <?= e($adminAktif["nama"]) ?>
+                </span>
+
+                <button type="submit" class="tombol--kecil tombol--sekunder">
+                    Keluar
+                </button>
+            </form>
+        <?php endif; ?>
     </nav>
 </header>
+</body>
+</html>

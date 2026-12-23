@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . "/../includes/init.php";
+wajibLogin();
 
 // ---------- 1. Data untuk dropdown dan daftar putih kategori ----------
 $daftarKategori = ambilSemuaKategori($pdo);
@@ -29,16 +30,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $kesalahan["kode"] = "Kode {$input['kode']} sudah dipakai produk lain.";
     }
 
-    if (count($kesalahan) === 0) {
-        tambahProduk($pdo, $input); // CREATE
+    
+if (count($kesalahan) === 0) {
+    tambahProduk($pdo, $input);
 
-        header(
-            "Location: index.php?status=ditambah&kode=" . urlencode($input["kode"]),
-            true,
-            303
-        );
-        exit;
-    }
+    setFlash(
+        "sukses",
+        "Produk {$input['kode']} berhasil ditambahkan."
+    );
+
+    header("Location: index.php", true, 303);
+    exit;
+}
 }
 
 // ---------- 4. Tampilan ----------
